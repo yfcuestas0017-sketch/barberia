@@ -411,3 +411,7 @@
   .day-toolbar { flex-direction: column; align-items: flex-start; }
   .block-delete { opacity: 1; }
 }
+
+.time-select { display: flex; gap: 4px; }
+.time-select select { flex: 1; min-width: 0; padding: 9px 2px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font: inherit; }
+.schedule-time-row { grid-template-columns: 1fr; }

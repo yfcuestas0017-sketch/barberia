@@ -1,3 +1,4 @@
+import { formatTime12 } from "../../utils/time";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -49,7 +50,7 @@ function ClientAppointments() {
   const formatTime = (time) => {
     if (!time) return "-";
 
-    return String(time).slice(0, 5);
+    return formatTime12(time);
   };
 
   const getStatusLabel = (status) => {

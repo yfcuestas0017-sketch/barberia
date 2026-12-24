@@ -1,3 +1,4 @@
+import { formatTime12 } from "../../utils/time";
 import { useEffect, useState } from "react";
 import api from "../../services/api";
 
@@ -70,7 +71,7 @@ function BarberAppointments() {
   const formatTime = (time) => {
     if (!time) return "";
 
-    return time.slice(0, 5);
+    return formatTime12(time);
   };
 
   const formatMoney = (value) => {

@@ -1,3 +1,4 @@
+import { formatTime12 } from "../../utils/time";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -346,13 +347,9 @@ function ClientReview() {
             </span>
 
             <strong>
-              {String(
-                appointment?.hora_inicio || ""
-              ).slice(0, 5)}
+              {formatTime12(appointment?.hora_inicio)}
               {" - "}
-              {String(
-                appointment?.hora_fin || ""
-              ).slice(0, 5)}
+              {formatTime12(appointment?.hora_fin)}
             </strong>
 
           </div>

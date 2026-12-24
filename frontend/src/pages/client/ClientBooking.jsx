@@ -1,3 +1,4 @@
+import { formatTime12 } from "../../utils/time";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -586,9 +587,9 @@ function ClientBooking() {
                       }
                       onClick={() => selectSlot(slot)}
                     >
-                      {slot.hora_inicio.slice(0, 5)}
+                      {formatTime12(slot.hora_inicio)}
                       {" - "}
-                      {slot.hora_fin.slice(0, 5)}
+                      {formatTime12(slot.hora_fin)}
                     </button>
 
                   ))}
@@ -687,7 +688,7 @@ function ClientBooking() {
 
             <strong>
               {selectedSlot
-                ? `${selectedSlot.hora_inicio.slice(0, 5)} - ${selectedSlot.hora_fin.slice(0, 5)}`
+                ? `${formatTime12(selectedSlot.hora_inicio)} - ${formatTime12(selectedSlot.hora_fin)}`
                 : "No seleccionada"}
             </strong>
           </div>

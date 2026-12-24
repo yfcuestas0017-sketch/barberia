@@ -1,3 +1,5 @@
+import { formatTime12 } from "../../utils/time";
+import TimeSelect from "../../components/TimeSelect";
 import { useEffect, useMemo, useState } from "react";
 import api from "../../services/api";
 
@@ -449,8 +451,7 @@ function BarberSchedule() {
             <div className="schedule-time-row">
               <div className="schedule-field">
                 <label>Hora de ingreso</label>
-                <input
-                  type="time"
+                <TimeSelect
                   name="hora_inicio"
                   value={form.hora_inicio}
                   onChange={handleFormChange}
@@ -459,8 +460,7 @@ function BarberSchedule() {
 
               <div className="schedule-field">
                 <label>Hora de salida</label>
-                <input
-                  type="time"
+                <TimeSelect
                   name="hora_fin"
                   value={form.hora_fin}
                   onChange={handleFormChange}
@@ -520,8 +520,7 @@ function BarberSchedule() {
                 <div className="schedule-time-row break-times">
                   <div className="schedule-field">
                     <label>Empieza</label>
-                    <input
-                      type="time"
+                    <TimeSelect
                       name="descanso_inicio"
                       value={form.descanso_inicio}
                       onChange={handleFormChange}
@@ -530,8 +529,7 @@ function BarberSchedule() {
 
                   <div className="schedule-field">
                     <label>Termina</label>
-                    <input
-                      type="time"
+                    <TimeSelect
                       name="descanso_fin"
                       value={form.descanso_fin}
                       onChange={handleFormChange}
@@ -567,9 +565,9 @@ function BarberSchedule() {
                     {preview.slots.length} cortes de {preview.dur} min
                   </strong>
                   <span>
-                    {toTime(preview.start)} → {toTime(preview.end)}
+                    {formatTime12(toTime(preview.start))} → {formatTime12(toTime(preview.end))}
                     {preview.breakRange &&
-                      ` · almuerzo ${toTime(preview.breakRange.start)}–${toTime(preview.breakRange.end)}`}
+                      ` · almuerzo ${formatTime12(toTime(preview.breakRange.start))}–${formatTime12(toTime(preview.breakRange.end))}`}
                     {preview.leftover > 0 &&
                       ` · sobran ${preview.leftover} min al final`}
                   </span>
@@ -658,7 +656,7 @@ function BarberSchedule() {
                     style={{ top: yOf(h * 60) }}
                   >
                     <span className="hour-label">
-                      {h === endHour ? "" : `${pad(h)}:00`}
+                      {h === endHour ? "" : `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`}
                     </span>
                     <span className="hour-line" />
                   </div>
@@ -676,7 +674,7 @@ function BarberSchedule() {
                       }}
                     >
                       <span>
-                        Descanso · {toTime(br.start)} – {toTime(br.end)}
+                        Descanso · {formatTime12(toTime(br.start))} – {formatTime12(toTime(br.end))}
                       </span>
                     </div>
                   ))}
@@ -701,7 +699,7 @@ function BarberSchedule() {
                           }}
                         >
                           <span className="block-tag">
-                            {toTime(start)} – {toTime(end)}
+                            {formatTime12(toTime(start))} – {formatTime12(toTime(end))}
                             {b.duracion_corte
                               ? ` · ${b.duracion_corte} min/corte`
                               : ""}
@@ -727,7 +725,7 @@ function BarberSchedule() {
                           >
                             <strong>Disponible</strong>
                             <span>
-                              {toTime(start)} – {toTime(end)}
+                              {formatTime12(toTime(start))} – {formatTime12(toTime(end))}
                             </span>
                           </div>
                         ) : (
@@ -754,7 +752,7 @@ function BarberSchedule() {
                                 }}
                               >
                                 <strong>
-                                  {toTime(s.start)} – {toTime(s.end)}
+                                  {formatTime12(toTime(s.start))} – {formatTime12(toTime(s.end))}
                                 </strong>
                                 {h >= 34 && <span>Libre</span>}
                               </div>
@@ -778,8 +776,8 @@ function BarberSchedule() {
                       }}
                     >
                       <span>
-                        Almuerzo · {toTime(preview.breakRange.start)} –{" "}
-                        {toTime(preview.breakRange.end)}
+                        Almuerzo · {formatTime12(toTime(preview.breakRange.start))} –{" "}
+                        {formatTime12(toTime(preview.breakRange.end))}
                       </span>
                     </div>
                   )}
@@ -803,7 +801,7 @@ function BarberSchedule() {
                           }}
                         >
                           <strong>
-                            {toTime(s.start)} – {toTime(s.end)}
+                            {formatTime12(toTime(s.start))} – {formatTime12(toTime(s.end))}
                           </strong>
                           {h >= 34 && <span>Vista previa</span>}
                         </div>
@@ -832,7 +830,7 @@ function BarberSchedule() {
                         <span>{a.servicio_nombre}</span>
                         {h >= 58 && (
                           <em>
-                            {toTime(start)} – {toTime(end)}
+                            {formatTime12(toTime(start))} – {formatTime12(toTime(end))}
                           </em>
                         )}
                       </button>
@@ -892,8 +890,8 @@ function BarberSchedule() {
               </li>
               <li>
                 <span>🕒</span>
-                {toTime(toMin(selected.hora_inicio))} –{" "}
-                {toTime(toMin(selected.hora_fin))}
+                {formatTime12(toTime(toMin(selected.hora_inicio)))} –{" "}
+                {formatTime12(toTime(toMin(selected.hora_fin)))}
               </li>
               {selected.cliente_telefono && (
                 <li>

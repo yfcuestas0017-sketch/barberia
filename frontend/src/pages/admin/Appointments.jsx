@@ -1,3 +1,4 @@
+import { formatTime12 } from "../../utils/time";
 import { useEffect, useState } from "react";
 import api from "../../services/api";
 
@@ -347,13 +348,13 @@ function Appointments() {
 
                   <td>
                     <strong>
-                      {appointment.hora_inicio?.slice(0, 5)}
+                      {formatTime12(appointment.hora_inicio)}
                     </strong>
 
                     <span className="time-end">
                       {" "}
                       -{" "}
-                      {appointment.hora_fin?.slice(0, 5)}
+                      {formatTime12(appointment.hora_fin)}
                     </span>
                   </td>
 
