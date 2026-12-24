@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
+import { IconCalendar, IconClock } from "../components/Icons";
 import localImage from "../../public/local.png";
 import logo from "../assets/logo.png";
 import "./Home.css";
@@ -13,9 +15,46 @@ import corteImagen5 from "../assets/6.png";
 
 const GALLERY = [corteImagen, corteImagen1, corteImagen2, corteImagen3, corteImagen4, corteImagen5];
 
+const formatMoney = (value) =>
+  new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0));
+
+const formatPromoDate = (dateStr, includeYear = false) => {
+  if (!dateStr) return "";
+  const [year, month, day] = String(dateStr).slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return "";
+  const utcDate = new Date(Date.UTC(year, month - 1, day));
+  return new Intl.DateTimeFormat("es-CO", {
+    day: "numeric",
+    month: "short",
+    ...(includeYear ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  }).format(utcDate);
+};
+
+const formatPromoRange = (start, end) => {
+  if (!start && !end) return "";
+  const startKey = String(start || "").slice(0, 10);
+  const endKey = String(end || "").slice(0, 10);
+  if (!startKey) return `Hasta el ${formatPromoDate(endKey, true)}`;
+  if (!endKey) return `Desde el ${formatPromoDate(startKey, true)}`;
+  if (startKey === endKey) return `Solo el ${formatPromoDate(endKey, true)}`;
+  const sameYear = startKey.slice(0, 4) === endKey.slice(0, 4);
+  return `Del ${formatPromoDate(startKey, !sameYear)} al ${formatPromoDate(endKey, true)}`;
+};
+
 function Home() {
+  const { user } = useAuth();
+  const isClient = user?.roles?.some(
+    (role) => (typeof role === "string" ? role : role.nombre) === "CLIENTE"
+  );
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [services, setServices] = useState([]);
+  const [promotions, setPromotions] = useState([]);
   const [barbers, setBarbers] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [testimonialsLoading, setTestimonialsLoading] = useState(true);
@@ -26,6 +65,11 @@ function Home() {
     api.get("/services", { params: { solo_activos: true } })
       .then(res => setServices(res.data.filter(s => s.activo)))
       .catch(err => console.error("Error cargando servicios:", err));
+
+    // Cargar promociones vigentes
+    api.get("/promotions/disponibles")
+      .then(res => setPromotions(Array.isArray(res.data) ? res.data : []))
+      .catch(err => console.error("Error cargando promociones:", err));
 
     // Cargar barberos
     api.get("/barbers", { params: { solo_activos: true } })
@@ -56,6 +100,9 @@ function Home() {
 
           <nav className={`home-links ${menuOpen ? "open" : ""}`}>
             <a href="#servicios" onClick={closeMenu}>Servicios</a>
+            {promotions.length > 0 && (
+              <a href="#promociones" onClick={closeMenu}>Promociones</a>
+            )}
             <a href="#nosotros" onClick={closeMenu}>Nosotros</a>
             <a href="#galeria" onClick={closeMenu}>Galería</a>
             <a href="#equipo" onClick={closeMenu}>Equipo</a>
@@ -144,7 +191,7 @@ function Home() {
                     <h3>{service.nombre}</h3>
                     <p>{service.descripcion}</p>
                     <span className="service-price">
-                      {new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(service.precio)}
+                      {formatMoney(service.precio)}
                     </span>
                   </div>
                 </article>
@@ -152,6 +199,78 @@ function Home() {
             </div>
           </div>
         </section>
+
+        {/* PROMOCIONES */}
+        {promotions.length > 0 && (
+          <section id="promociones" className="section section-promos">
+            <div className="container">
+              <div className="section-head">
+                <span className="section-eyebrow">Ofertas vigentes</span>
+                <h2>Promociones especiales</h2>
+                <p>Aprovecha nuestras promociones por tiempo limitado y agenda tu cita antes de que finalicen.</p>
+              </div>
+
+              <div className="promos-grid">
+                {promotions.map((promo) => (
+                  <article className="promo-card" key={promo.id_promocion}>
+                    <span className="service-card-tag">Promoción</span>
+
+                    <div className="promo-card-img">
+                      {promo.foto ? (
+                        <img src={promo.foto} alt={promo.nombre} loading="lazy" />
+                      ) : (
+                        <div className="promo-card-placeholder">
+                          <span>OFERTA</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="promo-card-body">
+                      <h3>{promo.nombre}</h3>
+
+                      {promo.descripcion && (
+                        <p className="promo-card-desc">{promo.descripcion}</p>
+                      )}
+
+                      <div className="promo-dates">
+                        <IconCalendar size={15} />
+                        <span>{formatPromoRange(promo.fecha_inicio, promo.fecha_fin)}</span>
+                      </div>
+
+                      {promo.barberos?.length > 0 && (
+                        <p className="promo-barbers">
+                          Con{" "}
+                          {promo.barberos
+                            .map((barber) => `${barber.nombre} ${barber.apellido}`)
+                            .join(", ")}
+                        </p>
+                      )}
+
+                      <div className="promo-card-footer">
+                        <div className="promo-card-meta">
+                          <span className="service-price">
+                            {formatMoney(promo.precio)}
+                          </span>
+                          <span className="promo-duration">
+                            <IconClock size={14} />
+                            {promo.duracion_minutos} min
+                          </span>
+                        </div>
+
+                        <Link
+                          to={isClient ? `/cliente/reservar?promo=${promo.id_promocion}` : "/register"}
+                          className="btn btn-dark promo-card-btn"
+                        >
+                          Reservar promoción
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* NOSOTROS */}
         <section id="nosotros" className="section section-alt">
