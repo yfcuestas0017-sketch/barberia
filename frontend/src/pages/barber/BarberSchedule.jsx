@@ -382,6 +382,43 @@ function BarberSchedule() {
     }
   };
 
+    const openEdit = (b) =>
+    setEditing({
+      id: b.id_horario,
+      hora_inicio: toTime(toMin(b.hora_inicio)),
+      hora_fin: toTime(toMin(b.hora_fin)),
+      error: ""
+    });
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditing((prev) => ({ ...prev, [name]: value, error: "" }));
+  };
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+
+    try {
+      setSaving(true);
+      await api.put(`/schedules/${editing.id}`, {
+        hora_inicio: editing.hora_inicio,
+        hora_fin: editing.hora_fin
+      });
+      setEditing(null);
+      await loadAll();
+    } catch (err) {
+      console.error(err);
+      setEditing((prev) => ({
+        ...prev,
+        error:
+          err.response?.data?.message ||
+          "No se pudo actualizar el horario."
+      }));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDelete = async (id) => {
     if (
       !window.confirm(
