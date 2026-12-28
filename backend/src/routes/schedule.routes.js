@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   getMySchedules,
   createSchedule,
+  updateSchedule,
   deleteSchedule
 } from "../controllers/schedule.controller.js";
 
