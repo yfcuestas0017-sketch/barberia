@@ -906,6 +906,57 @@ function BarberSchedule() {
         </section>
       </div>
 
+            {editing && (
+        <div className="appt-backdrop" onClick={() => setEditing(null)}>
+          <div className="appt-popover" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="popover-close"
+              onClick={() => setEditing(null)}
+            >
+              ✕
+            </button>
+
+            <h4>Editar horario</h4>
+            <p className="popover-service">{longDate(fecha)}</p>
+
+            <form onSubmit={handleUpdate}>
+              <div className="schedule-field">
+                <label>Hora de ingreso</label>
+                <TimeSelect
+                  name="hora_inicio"
+                  value={editing.hora_inicio}
+                  onChange={handleEditChange}
+                />
+              </div>
+
+              <div className="schedule-field">
+                <label>Hora de salida</label>
+                <TimeSelect
+                  name="hora_fin"
+                  value={editing.hora_fin}
+                  onChange={handleEditChange}
+                />
+              </div>
+
+              {editing.error && (
+                <div className="barber-error schedule-error">
+                  {editing.error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="add-schedule-button"
+                disabled={saving}
+              >
+                {saving ? "Guardando..." : "Guardar cambios"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* ---------- Detalle de cita ---------- */}
       {selected && (
         <div
