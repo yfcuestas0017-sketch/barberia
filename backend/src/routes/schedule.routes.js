@@ -26,6 +26,13 @@ router.post(
   createSchedule
 );
 
+router.put(
+  "/:id",
+  authenticate,
+  authorize("BARBERO"),
+  updateSchedule
+);
+
 router.delete(
   "/:id",
   authenticate,
