@@ -742,7 +742,6 @@ function BarberSchedule() {
                               ? ` · ${b.duracion_corte} min/corte`
                               : ""}
                           </span>
-
                           <button
                            type="button"
                            className="block-edit"
@@ -750,7 +749,10 @@ function BarberSchedule() {
                            aria-label="Editar este horario"
                            onClick={() => openEdit(b)}
                            >
-                          </button>
+                           ✎
+                           </button>
+
+                          
                           <button
                             type="button"
                             className="block-delete"
