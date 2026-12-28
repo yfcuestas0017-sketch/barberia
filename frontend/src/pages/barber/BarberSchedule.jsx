@@ -64,6 +64,7 @@ function BarberSchedule() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null); // detalle de cita
+  const [editing, setEditing] = useState(null);
   const [now, setNow] = useState(new Date());
 
   const [fecha, setFecha] = useState(today);
